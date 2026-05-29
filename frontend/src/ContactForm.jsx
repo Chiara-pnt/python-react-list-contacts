@@ -93,6 +93,7 @@ function ContactForm({ existingContact, updatedCallback, showAlert }) {
         placeholder="First Name"
         value={formData.firstName}
         onChange={handleChange}
+        required
       />
       <label htmlFor="lastName">Last Name</label>
       <input
@@ -101,6 +102,7 @@ function ContactForm({ existingContact, updatedCallback, showAlert }) {
         placeholder="Last Name"
         value={formData.lastName}
         onChange={handleChange}
+        required
       />
       <label htmlFor="email">Email</label>
       <input
@@ -109,6 +111,7 @@ function ContactForm({ existingContact, updatedCallback, showAlert }) {
         placeholder="Email"
         value={formData.email}
         onChange={handleChange}
+        required
       />
       <label htmlFor="message">Message</label>
       <textarea
