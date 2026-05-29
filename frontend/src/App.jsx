@@ -77,7 +77,9 @@ function App() {
           </div>
         </div>
       )}
-      <button onClick={() => setIsModalOpen(true)}>Add Contact</button>
+      <button className="sticky-add-btn" onClick={() => setIsModalOpen(true)}>
+        Add Contact
+      </button>
     </div>
   );
 }

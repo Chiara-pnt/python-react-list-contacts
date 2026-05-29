@@ -19,7 +19,7 @@ function ContactList({ contacts, updatedCallback, updateContact, showAlert }) {
   };
   return (
     <div className="contact-list">
-      <h2>Contact List</h2>
+      <h2 className="app-title">Contact List</h2>
       {contacts.map((contact) => (
         <div className="contact-card" key={contact.id}>
           <div className="contact-info">
