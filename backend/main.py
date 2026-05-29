@@ -2,6 +2,8 @@ import re
 from flask import request, jsonify
 from config import app, db
 from models import Contact
+from werkzeug.utils import secure_filename
+import os
 
 def camel_to_snake(name):
     s1 = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', name)
@@ -34,8 +36,62 @@ def get_contacts():
     json_contacts = convert_keys_to_camel_case(json_contacts)
     return jsonify({'contacts': json_contacts})
 
+UPLOAD_FOLDER = 'uploads'
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
+import os
+from flask import request, jsonify
+from werkzeug.utils import secure_filename
+
+UPLOAD_FOLDER = 'uploads'
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
 @app.route('/create_contact', methods=['POST'])
 def create_contact():
+    if request.content_type.startswith('multipart/form-data'):
+        data = request.form.to_dict()
+        image = request.files.get('image')
+        image_url = None
+        if image:
+            filename = secure_filename(image.filename)
+            image.save(os.path.join(UPLOAD_FOLDER, filename))
+            image_url = f"/uploads/{filename}"
+    else:
+        data = request.get_json()
+        image_url = data.get('image_url')
+
+    data = convert_keys_to_snake_case(data)
+    first_name = data.get('first_name')
+    last_name = data.get('last_name')
+    email = data.get('email')
+    message = data.get('message')
+
+    if not first_name or not last_name or not email:
+        return jsonify({'message': 'You must include a first name, last name and email'}), 400
+
+    new_contact = Contact(
+        first_name=first_name,
+        last_name=last_name,
+        email=email,
+        message=message,
+        image_url=image_url
+    )
+    try:
+        db.session.add(new_contact)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'message': 'An error occurred while creating the contact: ' + str(e)}), 400
+    return jsonify({'message': 'Contact created successfully'}), 201
+
+# Serve uploaded images
+from flask import send_from_directory
+
+@app.route('/uploads/<filename>')
+def uploaded_file(filename):
+    return send_from_directory(UPLOAD_FOLDER, filename)
     data = request.get_json()
     if not data:
         return jsonify({'message': 'No input data provided'}), 400
@@ -69,7 +125,16 @@ def update_contact(user_id):
     if not contact:
         return jsonify({'message': 'Contact not found'}), 404
 
-    data = request.get_json()
+    if request.content_type and request.content_type.startswith('multipart/form-data'):
+        data = request.form.to_dict()
+        image = request.files.get('image')
+        if image:
+            filename = secure_filename(image.filename)
+            image.save(os.path.join(UPLOAD_FOLDER, filename))
+            contact.image_url = f"/uploads/{filename}"
+    else:
+        data = request.get_json() or {}
+        
     data = convert_keys_to_snake_case(data)
     first_name = data.get('first_name', contact.first_name)
     last_name = data.get('last_name', contact.last_name)

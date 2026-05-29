@@ -7,6 +7,12 @@ function ContactForm({ existingContact, updatedCallback, showAlert }) {
     email: existingContact.email || "",
     message: existingContact.message || "",
   });
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(
+    existingContact.imageUrl
+      ? `http://127.0.0.1:5000${existingContact.imageUrl}`
+      : null
+  );
 
   const isUpdate = !!existingContact.id;
 
@@ -15,22 +21,54 @@ function ContactForm({ existingContact, updatedCallback, showAlert }) {
     setFormData((prevData) => ({ ...prevData, [name]: value }));
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    setImageFile(file);
+    if (file) {
+      setImagePreview(URL.createObjectURL(file));
+    } else {
+      setImagePreview(null);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch(
-        isUpdate
-          ? `http://127.0.0.1:5000/update_contact/${existingContact.id}`
-          : "http://127.0.0.1:5000/create_contact",
-        {
-          method: isUpdate ? "PATCH" : "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
-        }
-      );
-      const data = await response.json();
+      let response, data;
+      if (imageFile) {
+        // Use FormData if image is present
+        const fd = new FormData();
+        Object.entries(formData).forEach(([key, value]) =>
+          fd.append(key, value)
+        );
+        fd.append("image", imageFile);
+        response = await fetch(
+          isUpdate
+            ? `http://127.0.0.1:5000/update_contact/${existingContact.id}`
+            : "http://127.0.0.1:5000/create_contact",
+          {
+            method: isUpdate ? "PATCH" : "POST",
+            body: fd,
+          }
+        );
+      } else {
+        // Fallback to JSON if no image
+        response = await fetch(
+          isUpdate
+            ? `http://127.0.0.1:5000/update_contact/${existingContact.id}`
+            : "http://127.0.0.1:5000/create_contact",
+          {
+            method: isUpdate ? "PATCH" : "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          }
+        );
+      }
+      data = await response.json();
+      console.log("Response from server:", data);
+
       if (showAlert) {
         showAlert(
           isUpdate
@@ -39,14 +77,10 @@ function ContactForm({ existingContact, updatedCallback, showAlert }) {
           "success"
         );
       }
-      console.log("Contact added:", data);
+      if (updatedCallback) updatedCallback();
     } catch (error) {
       if (showAlert) showAlert("Error saving contact.", "error");
       console.error("Error adding contact:", error);
-    } finally {
-      if (updatedCallback) {
-        updatedCallback();
-      }
     }
   };
 
@@ -83,6 +117,27 @@ function ContactForm({ existingContact, updatedCallback, showAlert }) {
         value={formData.message}
         onChange={handleChange}
       />
+      <label htmlFor="image">Image</label>
+      <input
+        type="file"
+        name="image"
+        accept="image/*"
+        onChange={handleImageChange}
+      />
+      {imagePreview && (
+        <div style={{ margin: "10px 0" }}>
+          <img
+            src={imagePreview}
+            alt="Preview"
+            style={{
+              width: 80,
+              height: 80,
+              borderRadius: "50%",
+              objectFit: "cover",
+            }}
+          />
+        </div>
+      )}
       <button type="submit">
         {isUpdate ? "Update Contact" : "Add Contact"}
       </button>

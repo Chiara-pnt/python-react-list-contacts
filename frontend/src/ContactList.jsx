@@ -17,35 +17,44 @@ function ContactList({ contacts, updatedCallback, updateContact, showAlert }) {
       console.error("Error deleting contact:", error);
     }
   };
-
   return (
     <div className="contact-list">
       <h2>Contact List</h2>
       {contacts.map((contact) => (
         <div className="contact-card" key={contact.id}>
-          <div>
-            <strong>First Name:</strong> {contact.firstName}
+          <div className="contact-info">
+            <div>
+              <strong>First Name:</strong> {contact.firstName}
+            </div>
+            <div>
+              <strong>Last Name:</strong> {contact.lastName}
+            </div>
+            <div>
+              <strong>Email:</strong> {contact.email}
+            </div>
+            <div>
+              <strong>Message:</strong> {contact.message}
+            </div>
+            <div className="contact-actions">
+              <button onClick={() => updateContact(contact)}>Edit</button>
+              <button
+                onClick={() => {
+                  onDelete(contact);
+                  updatedCallback();
+                }}
+              >
+                Delete
+              </button>
+            </div>
           </div>
-          <div>
-            <strong>Last Name:</strong> {contact.lastName}
-          </div>
-          <div>
-            <strong>Email:</strong> {contact.email}
-          </div>
-          <div>
-            <strong>Message:</strong> {contact.message}
-          </div>
-          <div className="contact-actions">
-            <button onClick={() => updateContact(contact)}>Edit</button>
-            <button
-              onClick={() => {
-                onDelete(contact);
-                updatedCallback();
-              }}
-            >
-              Delete
-            </button>
-          </div>
+          {contact.imageUrl && (
+            <div className="contact-image-side">
+              <img
+                src={`http://127.0.0.1:5000${contact.imageUrl}`}
+                alt="Contact"
+              />
+            </div>
+          )}
         </div>
       ))}
     </div>
