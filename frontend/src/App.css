@@ -8,7 +8,7 @@ body {
 .App {
   font-family: "Segoe UI", Arial, sans-serif;
   min-height: 100vh;
-  padding: 40px 0;
+  padding: 0 0 40px 0; /* Only bottom padding */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -125,6 +125,7 @@ form textarea {
 
 /* Contact List Styles */
 .contact-list {
+  position: absolute;
   width: 100%;
   max-width: 600px;
   margin: 0 auto 32px auto;
@@ -266,7 +267,36 @@ form textarea {
   font-weight: 700;
   color: #007bff;
   letter-spacing: 1px;
+  margin-top: 24px; /* Add a little space if needed */
   margin-bottom: 32px;
   text-align: center;
   text-shadow: 0 2px 8px rgba(0, 123, 255, 0.08);
+}
+
+.weather-toggle-bar {
+  position: fixed;
+  top: 24px;
+  right: 32px;
+  z-index: 1200;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+.weather-toggle-bar button {
+  background: none;
+  border: none;
+  font-size: 1.7rem;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.weather-toggle-bar button.active,
+.weather-toggle-bar button:hover {
+  background: #e0eafc;
 }
