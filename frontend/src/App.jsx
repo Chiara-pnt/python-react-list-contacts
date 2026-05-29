@@ -2,18 +2,13 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import ContactList from "./ContactList";
 import ContactForm from "./ContactForm";
+import AlertBanner from "./AlertBanner";
 
 function App() {
-  const [contacts, setContacts] = useState([
-    {
-      firstName: "John",
-      lastName: "Doe",
-      email: "john.doe@example.com",
-      message: "Hello!",
-    },
-  ]);
+  const [contacts, setContacts] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentContact, setCurrentContact] = useState({});
+  const [alertMessage, setAlertMessage] = useState("");
 
   const fetchContacts = async () => {
     try {
@@ -25,7 +20,12 @@ function App() {
     }
   };
 
+  const showAlert = (message, type = "success") => {
+    setAlertMessage({ message, type });
+  };
+
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchContacts();
   }, []);
 
@@ -43,11 +43,20 @@ function App() {
 
   return (
     <div className="App">
-      <ContactList
-        contacts={contacts}
-        updatedCallback={fetchContacts}
-        updateContact={openEditModal}
+      <AlertBanner
+        message={alertMessage.message}
+        type={alertMessage.type}
+        onClose={() => setAlertMessage({ ...alert, message: "" })}
       />
+      <div className="contact-list">
+        <ContactList
+          contacts={contacts}
+          updatedCallback={fetchContacts}
+          updateContact={openEditModal}
+          showAlert={showAlert}
+        />
+      </div>
+
       {isModalOpen && (
         <div className="modal">
           <div className="modal-content">
@@ -63,6 +72,7 @@ function App() {
             <ContactForm
               existingContact={currentContact}
               updatedCallback={onUpdate}
+              showAlert={showAlert}
             />
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function ContactForm({ existingContact, updatedCallback }) {
+function ContactForm({ existingContact, updatedCallback, showAlert }) {
   const [formData, setFormData] = useState({
     firstName: existingContact.firstName || "",
     lastName: existingContact.lastName || "",
@@ -31,9 +31,17 @@ function ContactForm({ existingContact, updatedCallback }) {
         }
       );
       const data = await response.json();
-      alert("Contact added successfully!");
+      if (showAlert) {
+        showAlert(
+          isUpdate
+            ? "Contact updated successfully!"
+            : "Contact added successfully!",
+          "success"
+        );
+      }
       console.log("Contact added:", data);
     } catch (error) {
+      if (showAlert) showAlert("Error saving contact.", "error");
       console.error("Error adding contact:", error);
     } finally {
       if (updatedCallback) {
